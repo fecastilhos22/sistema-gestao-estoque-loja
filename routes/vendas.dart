@@ -114,7 +114,7 @@ Future<Response> _registrar(RequestContext context) async {
       for (final codigo in ordenados) {
         final resultado = await tx.execute(
           Sql.named('''
-            SELECT id, valor_venda, quantidade_atual
+            SELECT id, valor_venda, quantidade_atual, custo
             FROM produtos
             WHERE codigo = @codigo
             FOR UPDATE
@@ -159,13 +159,14 @@ Future<Response> _registrar(RequestContext context) async {
         final produto = produtos[codigo]!;
         await tx.execute(
           Sql.named('''
-            INSERT INTO itens_venda (venda_id, produto_id, valor_unitario)
-            VALUES (@venda, @produto, CAST(CAST(@valor AS TEXT) AS NUMERIC))
+            INSERT INTO itens_venda (venda_id, produto_id, valor_unitario, custo_unitario)
+            VALUES (@venda, @produto, @custo CAST(CAST(@valor, @custo AS TEXT) AS NUMERIC))
           '''),
           parameters: {
             'venda': vendaId,
             'produto': produto['id'],
             'valor': produto['valor_venda'].toString(),
+            'custo': produto['custo'].toString(),
           },
         );
       }

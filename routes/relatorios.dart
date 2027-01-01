@@ -32,7 +32,7 @@ Future<Response> onRequest(RequestContext context) async {
 
     final lucros = await conexao.execute(
       Sql.named('''
-        SELECT COALESCE(SUM(i.valor_unitario - p.custo), 0) AS lucro
+        SELECT COALESCE(SUM(i.valor_unitario - i.custo_unitario), 0) AS lucro
         FROM itens_venda i
         JOIN vendas v ON v.id = i.venda_id
         JOIN produtos p ON p.id = i.produto_id
