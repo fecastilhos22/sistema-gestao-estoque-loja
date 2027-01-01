@@ -20,7 +20,11 @@ class CaixaDia {
   ) {
     final abertura = double.parse(linha['valor_abertura'].toString());
     final entradas = lancamentos
-        .where((l) => l.tipo == 'entrada')
+        .where(
+          (l) =>
+              l.tipo == 'entrada' &&
+              (l.origem == 'manual' || l.categoria == 'venda_dinheiro'),
+        )
         .fold<double>(0, (soma, l) => soma + l.valor);
     final saidas = lancamentos
         .where((l) => l.tipo == 'saida')
