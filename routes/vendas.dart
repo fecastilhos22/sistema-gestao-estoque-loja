@@ -67,10 +67,6 @@ Future<Response> _registrar(RequestContext context) async {
   final forma = corpo['forma_pagamento'];
   final itensPedido = corpo['itens'];
   final parcelas = corpo['num_parcelas'];
-  final canal = corpo['canal'] ?? 'loja_fisica';
-  if (canal is! String || !['loja_fisica', 'online'].contains(canal)) {
-    return _erro(HttpStatus.badRequest, 'canal inválido');
-  }
 
   if (forma is! String || !formasValidas.contains(forma)) {
     return _erro(HttpStatus.badRequest, 'forma_pagamento inválida');
@@ -88,8 +84,7 @@ Future<Response> _registrar(RequestContext context) async {
     if (codigo is! String) {
       return _erro(
         HttpStatus.badRequest,
-        'Cada item precisa de produto_codigo',
-      );
+         'Cada item precisa de produto_codigo');
     }
     codigos.add(codigo);
   }
@@ -111,8 +106,7 @@ Future<Response> _registrar(RequestContext context) async {
       if (caixa.isEmpty) {
         return _erro(
           HttpStatus.conflict,
-          'Abra o caixa de hoje antes de vender',
-        );
+           'Abra o caixa de hoje antes de vender');
       }
       final caixaId = caixa.first.first! as int;
 
@@ -148,16 +142,15 @@ Future<Response> _registrar(RequestContext context) async {
 
       final venda = await tx.execute(
         Sql.named('''
-          INSERT INTO vendas (data, forma_pagamento, num_parcelas, canal, valor_total)
-VALUES ((now() AT TIME ZONE 'America/Sao_Paulo')::date,
-        @forma, @parcelas, @canal, CAST(CAST(@total AS TEXT) AS NUMERIC))
-RETURNING id
+          INSERT INTO vendas (data, forma_pagamento, num_parcelas, valor_total)
+          VALUES ((now() AT TIME ZONE 'America/Sao_Paulo')::date,
+                  @forma, @parcelas, CAST(CAST(@total AS TEXT) AS NUMERIC))
+          RETURNING id
         '''),
         parameters: {
           'forma': forma,
           'parcelas': forma == 'credito_parcelado' ? parcelas : null,
           'total': totalTexto,
-          'canal': canal,
         },
       );
       final vendaId = venda.first.first! as int;
@@ -166,12 +159,8 @@ RETURNING id
         final produto = produtos[codigo]!;
         await tx.execute(
           Sql.named('''
-                        INSERT INTO itens_venda
-              (venda_id, produto_id, valor_unitario, custo_unitario)
-            VALUES
-              (@venda, @produto,
-               CAST(CAST(@valor AS TEXT) AS NUMERIC),
-               CAST(CAST(@custo AS TEXT) AS NUMERIC))
+            INSERT INTO itens_venda (venda_id, produto_id, valor_unitario, custo_unitario)
+            VALUES (@venda, @produto, @custo CAST(CAST(@valor, @custo AS TEXT) AS NUMERIC))
           '''),
           parameters: {
             'venda': vendaId,
