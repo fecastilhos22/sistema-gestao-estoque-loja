@@ -10,6 +10,7 @@ class Venda {
     required this.numParcelas,
     required this.valorTotal,
     required this.itens,
+    required this.canal
   });
 
   /// Cria uma [Venda] a partir de uma linha do banco e dos itens dela.
@@ -19,6 +20,7 @@ class Venda {
       data: linha['data'].toString().substring(0, 10),
       formaPagamento: linha['forma_pagamento'] as String,
       numParcelas: linha['num_parcelas'] as int?,
+      canal: linha['canal'] as String,
       valorTotal: double.parse(linha['valor_total'].toString()),
       itens: itens,
     );
@@ -42,6 +44,9 @@ class Venda {
   /// Itens (peças) vendidos nessa venda.
   final List<ItemVenda> itens;
 
+  ///Canal de venda - Online ou loja Fisica
+  final String canal;
+
   /// Converte para o formato JSON usado nas respostas da API.
   Map<String, dynamic> toJson() {
     return {
@@ -50,6 +55,7 @@ class Venda {
       'forma_pagamento': formaPagamento,
       'num_parcelas': numParcelas,
       'valor_total': valorTotal,
+      'canal': canal,
       'itens': itens.map((item) => item.toJson()).toList(),
     };
   }
